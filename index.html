@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mario Platform</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:#5c94fc;
+}
+
+canvas{
+display:block;
+margin:auto;
+background:#5c94fc;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game")
+const ctx = canvas.getContext("2d")
+
+canvas.width = 900
+canvas.height = 400
+
+let cameraX = 0
+let score = 0
+
+let player = {
+x:100,
+y:300,
+width:35,
+height:35,
+dx:0,
+dy:0,
+gravity:0.6,
+jump:-12
+}
+
+let ground = [
+{x:0,y:350,width:400,height:50},
+{x:500,y:350,width:400,height:50},
+{x:1000,y:350,width:400,height:50}
+]
+
+let bricks = [
+{x:300,y:250,width:40,height:40},
+{x:340,y:250,width:40,height:40},
+{x:700,y:220,width:40,height:40},
+{x:740,y:220,width:40,height:40}
+]
+
+let holes = [
+{x:400,width:100}
+]
+
+let coins = [
+{x:310,y:200},
+{x:350,y:200},
+{x:710,y:170}
+]
+
+let enemies = [
+{x:600,y:320,width:35,height:30,dir:1}
+]
+
+let goal = {
+x:1200,
+y:300,
+width:40,
+height:50
+}
+
+let keys = {}
+
+document.addEventListener("keydown",e=>{
+keys[e.key]=true
+})
+
+document.addEventListener("keyup",e=>{
+keys[e.key]=false
+})
+
+function update(){
+
+if(keys["ArrowLeft"]) player.dx=-5
+else if(keys["ArrowRight"]) player.dx=5
+else player.dx=0
+
+if(keys[" "] && player.dy==0){
+player.dy=player.jump
+}
+
+player.dy += player.gravity
+
+player.x += player.dx
+player.y += player.dy
+
+ground.forEach(p=>{
+if(player.x < p.x+p.width &&
+player.x+player.width > p.x &&
+player.y < p.y+p.height &&
+player.y+player.height > p.y){
+
+player.dy=0
+player.y=p.y-player.height
+}
+})
+
+bricks.forEach(b=>{
+if(player.x < b.x+b.width &&
+player.x+player.width > b.x &&
+player.y < b.y+b.height &&
+player.y+player.height > b.y){
+
+player.dy=0
+player.y=b.y-player.height
+}
+})
+
+holes.forEach(h=>{
+if(player.x > h.x && player.x < h.x+h.width && player.y > 360){
+alert("💀 FALL!")
+location.reload()
+}
+})
+
+coins.forEach((c,i)=>{
+if(
+player.x < c.x+20 &&
+player.x+player.width > c.x &&
+player.y < c.y+20 &&
+player.y+player.height > c.y
+){
+coins.splice(i,1)
+score++
+}
+})
+
+enemies.forEach(e=>{
+
+e.x += e.dir*2
+
+if(e.x < 550 || e.x > 750){
+e.dir *= -1
+}
+
+if(
+player.x < e.x+e.width &&
+player.x+player.width > e.x &&
+player.y < e.y+e.height &&
+player.y+player.height > e.y
+){
+alert("💀 GAME OVER")
+location.reload()
+}
+
+})
+
+cameraX = player.x - 300
+
+if(
+player.x < goal.x+goal.width &&
+player.x+player.width > goal.x &&
+player.y < goal.y+goal.height &&
+player.y+player.height > goal.y
+){
+alert("🎉 CLEAR! Coins: "+score)
+location.reload()
+}
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="#654321"
+ground.forEach(p=>{
+ctx.fillRect(p.x-cameraX,p.y,p.width,p.height)
+})
+
+ctx.fillStyle="#b5651d"
+bricks.forEach(b=>{
+ctx.fillRect(b.x-cameraX,b.y,b.width,b.height)
+})
+
+ctx.fillStyle="gold"
+coins.forEach(c=>{
+ctx.fillRect(c.x-cameraX,c.y,20,20)
+})
+
+ctx.fillStyle="purple"
+enemies.forEach(e=>{
+ctx.fillRect(e.x-cameraX,e.y,e.width,e.height)
+})
+
+ctx.fillStyle="green"
+ctx.fillRect(goal.x-cameraX,goal.y,goal.width,goal.height)
+
+ctx.fillStyle="red"
+ctx.fillRect(player.x-cameraX,player.y,player.width,player.height)
+
+ctx.fillStyle="black"
+ctx.font="20px Arial"
+ctx.fillText("Coins: "+score,20,30)
+
+}
+
+function gameLoop(){
+
+update()
+draw()
+
+requestAnimationFrame(gameLoop)
+
+}
+
+gameLoop()
+
+</script>
+
+</body>
+</html>
